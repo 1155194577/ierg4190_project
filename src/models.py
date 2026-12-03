@@ -2,6 +2,20 @@ import numpy as np
 from sklearn.svm import LinearSVC
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+# pi = \frac{e^{i}}{\sum_{j=1}^{K}e^{j}}, where \sum p = 1  ## prob of class 
+class Softmax:
+    def __init__(self,C=1.0): 
+        self.C = C 
+        self.model = LogisticRegression(C=C,max_iter=1000)
+
+    def fit(self,X,y): 
+        self.model.fit(X,y)
+        return self 
+    
+    def predict(self,X): 
+        return self.model.predict(X)
 
 class LinearClassifier:
     def __init__(self, C=1.0, n_classes=100):
