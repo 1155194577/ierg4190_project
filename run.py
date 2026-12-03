@@ -44,15 +44,29 @@ def main():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--max-samples", type=int, default=None)
     p.add_argument("--run-all", action="store_true")
-    args = p.parse_args()
+    p.add_argument("--tune",action="store_true") ## tune hyperparams
+    args = p.parse_args()   
 
-    (xs, ys), (_, _), (xt, yt) = get_arrays(args.data_dir, seed=args.seed)
+    ## train , val , test 
+    (xs, ys), (xv, yv), (xt, yt) = get_arrays(args.data_dir, seed=args.seed)
+
     if args.max_samples:
         n = args.max_samples
-        xs, ys, xt, yt = xs[:n], ys[:n], xt[:n], yt[:n]
+        xs, ys,xv,yv,xt, yt = xs[:n], ys[:n], xv[:n],yv[:n],xt[:n], yt[:n]
+
+    ## model def 
+    MODELS = {"svm": SVM, "softmax": Softmax}
+
+    if args.tune: 
+        fva = extract(xv.astype(np.float32) / 255.0, args.feature) 
+        ftr = extract(xs.astype(np.float32) / 255.0, args.feature) 
+        for C in (0.001,0.01,0.1,1.0,10.0): 
+            m = MODELS[args.classifier](C=C).fit(ftr,ys) 
+            print(f"At hyperparams C{C} we have val_acc {float((m.predict(fva)==yv).mean()):.4f}")
+        return 
 
     # model = SVM(C=args.C).fit(extract(xs.astype(np.float32) / 255.0, args.feature), ys)
-    MODELS = {"svm": SVM, "softmax": Softmax}
+
     model = MODELS[args.classifier](C=args.C).fit(
     extract(xs.astype(np.float32) / 255.0, args.feature), ys)
 
